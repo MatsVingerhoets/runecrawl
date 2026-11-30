@@ -309,7 +309,7 @@ export async function expireHallTrials(db: Db): Promise<{ eventId: string; teams
     .innerJoin(schema.teams, eq(schema.teams.id, schema.teamState.teamId))
     .where(eq(schema.teams.eventId, event.id));
   const now = Date.now();
-  const due = rows.filter((r) => Object.values((r.state as TeamState).ca?.halls ?? {}).some((h) => h.state === 'active' && Date.parse(h.until) < now)).map((r) => r.teamId);
+  const due = rows.filter((r) => Object.values((r.state as TeamState).ca?.halls ?? {}).some((h) => h.state === 'active' && !h.held?.length && Date.parse(h.until) < now)).map((r) => r.teamId);
   if (!due.length) return { eventId: event.id, teams: [] };
   const board = getBoard(event.boardId, rulesFor(event));
   await withTeamStates(db, board, due, () => ({ ok: true, value: null }));

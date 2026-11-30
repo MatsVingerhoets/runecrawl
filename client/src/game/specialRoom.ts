@@ -73,7 +73,7 @@ const CRYPT: RoomContent = {
 export function hallStage(room: RoomView, now = Date.now()): 'open' | 'running' | 'done' | 'spent' {
   const run = room.hall?.run;
   if (!run) return 'open';
-  if (run.state === 'active') return Date.parse(run.until) > now ? 'running' : 'spent';
+  if (run.state === 'active') return Date.parse(run.until) > now || run.held?.length ? 'running' : 'spent'; // a waiting screenshot claim keeps it open
   return run.state === 'done' ? 'done' : 'spent';
 }
 /** Whole minutes left on a running trial, rounded up (server time `until`; the client only counts down). */
@@ -92,6 +92,7 @@ const HALL: RoomContent = {
   title: 'Hall of Champions',
   text: (room) => {
     const stage = hallStage(room), ca = chosenCa(room);
+    if (stage === 'running' && room.hall?.run?.held?.length && Date.parse(room.hall.run.until) <= Date.now()) return `Your screenshot of ${ca?.name} waits for an admin. The trial stays open until it is checked.`;
     if (stage === 'running') return `Your trial: ${ca?.name}. ${ca?.task ?? ''}${ca?.detection.mode === 'ca-unlock' ? ` ${HALL_REPEAT_HINT}` : ''}`;
     if (stage === 'done') return `You beat ${ca?.name}. The Hall has nothing more for your team.`;
     if (stage === 'spent') return 'Your trial here is over. The Hall is closed to your team.';

@@ -63,4 +63,14 @@ describe('Monster-room CA bonus (ca-04)', () => {
     const far = buildTeamView(hidden, initialState(hidden), []); // 'b' is in the next labyrinth: its task, and so its bonus, stay hidden
     expect(far.rooms.find((r) => r.id === 'b')?.caBonus).toBeUndefined();
   });
+
+  it('an accepted screenshot claim pays the room it was sent from, after the team cleared it and walked on; never twice (owner 2026-11-30)', () => {
+    const claim = (st: TeamState) => caBonusOn(board, st, CA, DEFAULT_RULES, seededRng('x'), { id: 'p1', now, claim: { room: 'a' } });
+    const moved = inA({ currentRoom: 'start', completed: ['a'] });
+    expect(earn(moved).pending).toBeNull(); // a Dink after the fact: nothing
+    const r = claim(moved);
+    expect(r.pending).toMatchObject({ source: 'ca-bonus', ca: CA });
+    expect(r.state.ca.roomBonus).toEqual(['a']);
+    expect(claim(r.state).pending).toBeNull();
+  });
 });

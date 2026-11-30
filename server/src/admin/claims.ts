@@ -1,13 +1,13 @@
 import path from 'node:path';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
-import { caById, killItem, type ClaimKind } from '@runecrawl/shared';
+import { caById, killItem, releaseHall, type ClaimKind } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
-import { recordLoot } from '../dink/service.js';
+import { claimStillPending, recordLoot } from '../dink/service.js';
 import { recordCaCompletion } from '../game/ca/service.js';
 import { dataDir } from '../game/claims.js';
 import { getBoard } from '../game/boards/index.js';
 import { rulesFor } from '../game/rules.js';
-import type { GameContext } from '../game/service.js';
+import { withTeamStates, type GameContext } from '../game/service.js';
 import { AdminError } from './service.js';
 
 /**
@@ -112,7 +112,7 @@ export async function acceptClaim(db: Db, id: string, adminId: string): Promise<
   const raw = { claimOf: drop.id, acceptedBy: adminId };
   const claim = claimText(c.kind, c.name);
   if (c.kind === 'ca') {
-    const r = await recordCaCompletion(db, ctx, userId, null, raw, null, { id: drop.id, caId: c.name, at: drop.createdAt });
+    const r = await recordCaCompletion(db, ctx, userId, null, raw, null, { id: drop.id, caId: c.name, at: drop.createdAt, room: drop.tileId });
     if (r.gone) throw new AdminError('already-checked', 409);
     return { eventId: event.id, teamId: team.id, claim, counted: r.counted.length > 0, roomDone: false };
   }
@@ -125,12 +125,17 @@ export async function acceptClaim(db: Db, id: string, adminId: string): Promise<
 /** Rejects one claim: nothing counts; the owner tells the team himself (the game shows no reason). */
 export async function rejectClaim(db: Db, id: string): Promise<{ eventId: string; teamId: string; claim: string }> {
   const drop = await pendingRow(db, id);
-  const marked = await db
-    .update(schema.drops)
-    .set({ status: 'rejected', resolvedAt: new Date() })
-    .where(and(eq(schema.drops.id, id), eq(schema.drops.status, 'pending')))
-    .returning({ id: schema.drops.id });
-  if (!marked.length) throw new AdminError('already-checked', 409); // an accept got there first
+  const event = (await db.query.events.findFirst({ where: eq(schema.events.id, drop.eventId) }))!;
+  const board = getBoard(event.boardId, rulesFor(event));
+  // under the team lock: an accept at the same moment cannot also win, and a Hall trial it held open is let go
+  const r = await withTeamStates(db, board, [drop.teamId], async ({ tx, get, set }) => {
+    if (!(await claimStillPending(tx, id))) return { ok: false, reason: 'already-checked' };
+    await tx.update(schema.drops).set({ status: 'rejected', resolvedAt: new Date() }).where(eq(schema.drops.id, id));
+    const before = get(drop.teamId), after = releaseHall(board, before, drop.tileId, id, new Date());
+    if (after !== before) set(drop.teamId, after);
+    return { ok: true, value: null };
+  }, undefined, { event, rules: rulesFor(event) }); // a trial that ends here puts the team back: its open offers settle like any move
+  if (!r.ok) throw new AdminError(r.reason, 409);
   const c = storedClaim(drop.raw);
   return { eventId: drop.eventId, teamId: drop.teamId, claim: claimText(c?.kind ?? 'item', c?.name ?? drop.itemName) };
 }

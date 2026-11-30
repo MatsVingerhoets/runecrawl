@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { and, desc, eq, inArray } from 'drizzle-orm';
-import { checkClaim, claimChoices, claimUnit, type ClaimKind, type PendingClaim } from '@runecrawl/shared';
+import { checkClaim, claimChoices, claimUnit, hallRun, holdHall, type Claim, type ClaimKind, type PendingClaim } from '@runecrawl/shared';
 import { schema, type Db } from '../db/index.js';
-import { loadState, type GameContext } from './service.js';
+import { loadState, withTeamStates, type GameContext } from './service.js';
 
 /**
  * Screenshot claims (manual-upload-approval, owner 2026-11-28): a player claims a drop, a kill or a Combat Achievement
@@ -55,7 +55,8 @@ export type ClaimOutcome = { ok: true; claim: PendingClaim } | { ok: false; reas
 
 /**
  * Stores one claim: checked against what the team's active task would count right now (`claimChoices`), the image
- * written under the data dir, then the pending drop + upload rows. Nothing about the team's state changes.
+ * written under the data dir, then the pending drop + upload rows. The team's state only changes for a claim of the
+ * running Hall trial's CA: it holds the trial open until an admin checks it.
  */
 export async function submitClaim(
   db: Db,
@@ -79,24 +80,39 @@ export async function submitClaim(
   try {
     const stored: StoredClaim = { kind: claim.kind, name: claim.name, quantity: claim.quantity, day };
     const now = new Date();
-    await db.transaction(async (tx) => {
+    // under the team lock: re-checked against the state as it is now, and a claim of the running Hall trial's CA holds
+    // that trial open until an admin checks it (owner 2026-11-30)
+    const r = await withTeamStates<{ room: string; claim: Claim }>(db, ctx.board, [ctx.team.id], async ({ tx, get, set }) => {
+      const locked = get(ctx.team.id);
+      const again = locked.finished ? { error: 'not-claimable' } : checkClaim(claimChoices(ctx.board, locked, ctx.rules), input);
+      if ('error' in again) return { ok: false, reason: again.error };
       await tx.insert(schema.drops).values({
         id,
         eventId: ctx.event.id,
         teamId: ctx.team.id,
         userId,
-        tileId: state.currentRoom,
-        itemName: claimUnit(claim),
-        quantity: claim.quantity,
+        tileId: locked.currentRoom,
+        itemName: claimUnit(again),
+        quantity: again.quantity,
         source: 'manual',
         status: 'pending',
         // what the browser said about the file: shown to the admin, never used for a decision
-        raw: { claim: stored, file: { name: typeof file.filename === 'string' ? file.filename.slice(0, 200) : null, type: file.mimetype ?? null, size: file.data.length } },
+        raw: { claim: { ...stored, kind: again.kind, name: again.name, quantity: again.quantity }, file: { name: typeof file.filename === 'string' ? file.filename.slice(0, 200) : null, type: file.mimetype ?? null, size: file.data.length } },
         createdAt: now,
       });
       await tx.insert(schema.uploads).values({ dropId: id, userId, path: path.relative(dataDir(), file_), mimeType: image.mime, sizeBytes: file.data.length, createdAt: now });
+      if (again.kind === 'ca' && hallRun(locked, locked.currentRoom)?.caId === again.name) {
+        const held = holdHall(locked, locked.currentRoom, id);
+        if (held !== locked) set(ctx.team.id, held);
+      }
+      return { ok: true, value: { room: locked.currentRoom, claim: again } };
     });
-    return { ok: true, claim: { id, kind: claim.kind, name: claim.name, quantity: claim.quantity, room: state.currentRoom, at: now.toISOString() } };
+    if (!r.ok) {
+      await unlink(file_).catch(() => undefined);
+      return { ok: false, reason: r.reason };
+    }
+    const c = r.value.claim;
+    return { ok: true, claim: { id, kind: c.kind, name: c.name, quantity: c.quantity, room: r.value.room, at: now.toISOString() } };
   } catch (err) {
     await unlink(file_).catch(() => undefined); // no row, no orphan file
     throw err;

@@ -153,6 +153,11 @@ export interface HallRun {
   at: string;
   until: string;
   from: RoomId;
+  /**
+   * manual-upload-review (owner 2026-11-30): screenshot claims of this trial's CA an admin has not checked yet. While
+   * any waits, the clock running out does not end the trial; the claim is judged at the time it was sent.
+   */
+  held?: string[];
 }
 
 export interface TeamState {

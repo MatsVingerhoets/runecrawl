@@ -42,6 +42,23 @@ export function chooseHallTrial(board: Board, state: TeamState, slot: unknown, r
   return { ok: true, state: withRun(state, room.id, { choice: slot, caId, state: 'active', at: now.toISOString(), until: until.toISOString(), from }) };
 }
 
+/** manual-upload-review: a screenshot claim of the running trial's CA holds the trial open until it is checked. */
+export function holdHall(state: TeamState, room: RoomId, claimId: string): TeamState {
+  const run = hallRun(state, room);
+  if (run?.state !== 'active' || run.held?.includes(claimId)) return state;
+  return withRun(state, room, { ...run, held: [...(run.held ?? []), claimId] });
+}
+
+/** The claim was checked (accepted or rejected): it no longer holds the trial; a trial past its time then ends as usual. */
+export function releaseHall(board: Board, state: TeamState, room: RoomId, claimId: string, now: Date): TeamState {
+  const run = hallRun(state, room);
+  if (!run?.held?.includes(claimId)) return state;
+  const held = run.held.filter((id) => id !== claimId);
+  const next: HallRun = { ...run, held };
+  if (!held.length) delete next.held;
+  return expireHall(board, withRun(state, room, next), now);
+}
+
 /** The team left a Hall with its trial running (`before` → `after`, any move or relocation): the trial is given up. */
 export function hallLeft(before: TeamState, after: TeamState): TeamState {
   const room = before.currentRoom, run = hallRun(after, room);
@@ -52,7 +69,7 @@ export function hallLeft(before: TeamState, after: TeamState): TeamState {
 /** The time ran out on the team's trial (checked on every locked load and by the server's sweep): back to `from`, spent. */
 export function expireHall(board: Board, state: TeamState, now: Date): TeamState {
   const room = state.currentRoom, run = hallRun(state, room);
-  if (run?.state !== 'active' || now.getTime() <= Date.parse(run.until)) return state;
+  if (run?.state !== 'active' || now.getTime() <= Date.parse(run.until) || run.held?.length) return state; // a waiting screenshot claim keeps it open
   const spent = withRun(state, room, { ...run, state: 'expired' });
   const back = relocate(board, spent, run.from);
   return back.ok ? back.state : spent;
@@ -62,9 +79,21 @@ export function expireHall(board: Board, state: TeamState, now: Date): TeamState
  * A completed CA (ca-03 `recordCaCompletion`) pays the team's running trial when it is that CA and inside the time:
  * the CA's tier reward as a `ca-hall` offer, and the trial is `done`. Any other CA pays nothing here.
  */
-export function hallOn(board: Board, state: TeamState, caId: string, rules: Parameters<typeof grantCaReward>[1] & Rules, rng: () => number, o: { id: string; now: Date }): { state: TeamState; pending: PendingReward | null } {
-  const room = state.currentRoom, run = hallRun(state, room);
-  if (board.rooms[room]?.kind !== 'hall' || run?.state !== 'active' || run.caId !== caId || o.now.getTime() > Date.parse(run.until)) return { state, pending: null };
+export function hallOn(
+  board: Board,
+  state: TeamState,
+  caId: string,
+  rules: Parameters<typeof grantCaReward>[1] & Rules,
+  rng: () => number,
+  /**
+   * `claim` (manual-upload-review, owner 2026-11-30): an admin accepted a screenshot claim sent in the Hall `claim.room`
+   * at `now`: it pays the trial even if the team walked out meanwhile, as long as it was sent inside the time.
+   */
+  o: { id: string; now: Date; claim?: { room: RoomId } },
+): { state: TeamState; pending: PendingReward | null } {
+  const room = o.claim?.room ?? state.currentRoom, run = hallRun(state, room);
+  const open = run?.state === 'active' || (!!o.claim && run?.state === 'abandoned');
+  if (board.rooms[room]?.kind !== 'hall' || !run || !open || run.caId !== caId || o.now.getTime() > Date.parse(run.until)) return { state, pending: null };
   const granted = grantCaReward(state, rules, rng, { caId, source: 'ca-hall', id: o.id, now: o.now });
   return { state: withRun(granted.state, room, { ...run, state: 'done' }), pending: granted.pending };
 }

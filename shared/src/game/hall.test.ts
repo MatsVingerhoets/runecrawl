@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { caById } from './ca.js';
 import { initialState, move } from './engine.js';
 import { tinyBoard } from './fixtures.js';
-import { chooseHallTrial, expireHall, hallCanOffer, hallLeft, hallOn } from './hall.js';
+import { chooseHallTrial, expireHall, hallCanOffer, hallLeft, hallOn, hallRun, holdHall, releaseHall } from './hall.js';
 import { DEFAULT_RULES } from './rules.js';
 import { seededRng } from './rng.js';
 import type { Board, TeamState } from './types.js';
@@ -101,5 +101,26 @@ describe('Hall of Champions (ca-06)', () => {
     const a = chosen(2), b = inHall();
     expect(choose(b, 0).ok).toBe(true);
     expect(a.ca.halls.h!.choice).toBe(2);
+  });
+
+  it('a screenshot claim of the trial holds it open past its time; accepted it pays at the claim\'s time, rejected the trial ends (owner 2026-11-30)', () => {
+    const s = chosen();
+    const caId = hallRun(s, 'h')!.caId;
+    const held = holdHall(s, 'h', 'c1');
+    expect(hallRun(held, 'h')!.held).toEqual(['c1']);
+    expect(expireHall(board, held, later(500))).toBe(held); // still in the Hall, still active
+    // accepted: judged at the claim's time (inside the time)
+    const paid = hallOn(board, held, caId, DEFAULT_RULES, seededRng('hall'), { id: 'p1', now: later(5), claim: { room: 'h' } });
+    expect(paid.pending).toMatchObject({ source: 'ca-hall', ca: caId });
+    expect(hallRun(releaseHall(board, paid.state, 'h', 'c1', later(500)), 'h')).toMatchObject({ state: 'done' });
+    // rejected after the time: let go, it ends and the team goes back
+    const gone = releaseHall(board, held, 'h', 'c1', later(500));
+    expect(hallRun(gone, 'h')).toMatchObject({ state: 'expired' });
+    expect(hallRun(gone, 'h')!.held).toBeUndefined();
+    expect(gone.currentRoom).toBe('a');
+    // a claim sent inside the time still pays after the team walked out; a Dink then does not
+    const left = hallLeft(held, { ...held, currentRoom: 'a' });
+    expect(pay(left, caId, later(5)).pending).toBeNull();
+    expect(hallOn(board, left, caId, DEFAULT_RULES, seededRng('hall'), { id: 'p1', now: later(5), claim: { room: 'h' } }).pending).not.toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq, gt } from 'drizzle-orm';
-import { caBonusOn, caBonusState, casCompletedBy, hallOn, seededRng, type CaSignal } from '@runecrawl/shared';
+import { caBonusOn, caBonusState, casCompletedBy, hallOn, releaseHall, seededRng, type CaSignal } from '@runecrawl/shared';
 import { schema, type Db } from '../../db/index.js';
 import { withTeamStates, type GameContext } from '../service.js';
 import { claimStillPending } from '../../dink/service.js';
@@ -35,9 +35,11 @@ export async function recordCaCompletion(
   /**
    * manual-upload-review: an admin accepts this pending screenshot claim of `caId`. Judged at the claim's time `at` (a
    * Hall trial's clock), re-checked under the team lock; the claim row ends `counted` (a completion) or `ignored`
-   * (the team already had it inside `ca.teamWindowSeconds`).
+   * (the team already had it inside `ca.teamWindowSeconds`). Owner 2026-11-30: it pays the room's bonus / the Hall
+   * trial of the room it was sent from, even when the team has moved on, and a Blood Contract that landed after it
+   * does not freeze it; it stops holding the Hall trial open.
    */
-  claim?: { id: string; caId: string; at: Date },
+  claim?: { id: string; caId: string; at: Date; room: string },
 ): Promise<CaOutcome> {
   const source = claim ? ('manual' as const) : signal?.kind === 'ca-unlock' ? ('dink-ca' as const) : ('dink-kill' as const);
   const matched = claim ? [claim.caId] : signal ? casCompletedBy(ctx.rules, signal).map((d) => d.id) : [];
@@ -71,8 +73,9 @@ export async function recordCaCompletion(
     }
     const bonus: string[] = [];
     const hall: string[] = [];
+    let state = get(ctx.team.id);
+    const at = claim?.room ?? state.currentRoom, judged = claim ? { claim: { room: claim.room } } : {};
     if (counted.length) {
-      let state = get(ctx.team.id);
       // option B (owner 2026-10-15): a cleared room's bonus still pays if the drop that cleared it landed inside
       // `ca.clearGraceSeconds` — one kill's drop and kill time are two Dinks in either order. A done room counts no more
       // room drops, so its latest counted room drop is the clearing one.
@@ -89,18 +92,19 @@ export async function recordCaCompletion(
       await tx.insert(schema.caCompletions).values(counted.map((caId) => ({ eventId: ctx.event.id, teamId: ctx.team.id, userId, caId, source, tileId: state.currentRoom, dinkHash: hash, raw })));
       // contract-03: under a Blood Contract the optional objectives are frozen too (`contract.locksOptional`): the
       // completion is logged, but neither the room's CA bonus nor a Hall trial pays
-      const frozen = !!state.contract && ctx.rules.contract.locksOptional;
+      const frozen = !claim && !!state.contract && ctx.rules.contract.locksOptional; // a claim is judged as it stood when sent
       for (const caId of frozen ? [] : counted) {
-        const earned = caBonusOn(ctx.board, state, caId, ctx.rules, seededRng(ctx.event.seed, 'ca-bonus', ctx.team.id, state.currentRoom, caId), { id: randomUUID(), now: now(), justCleared });
+        const earned = caBonusOn(ctx.board, state, caId, ctx.rules, seededRng(ctx.event.seed, 'ca-bonus', ctx.team.id, at, caId), { id: randomUUID(), now: now(), justCleared, ...judged });
         if (earned.pending) bonus.push(caId);
         state = earned.state;
         // ca-06: the team's running Hall trial, when it is this CA and inside its time
-        const trial = hallOn(ctx.board, state, caId, ctx.rules, seededRng(ctx.event.seed, 'ca-hall', ctx.team.id, state.currentRoom, caId), { id: randomUUID(), now: now() });
+        const trial = hallOn(ctx.board, state, caId, ctx.rules, seededRng(ctx.event.seed, 'ca-hall', ctx.team.id, at, caId), { id: randomUUID(), now: now(), ...judged });
         if (trial.pending) hall.push(caId);
         state = trial.state;
       }
-      if (bonus.length || hall.length) set(ctx.team.id, state);
     }
+    if (claim) state = releaseHall(ctx.board, state, claim.room, claim.id, new Date());
+    if (state !== get(ctx.team.id)) set(ctx.team.id, state);
     if (claim) await tx.update(schema.drops).set({ status: counted.length ? 'counted' : 'ignored', resolvedAt: new Date() }).where(eq(schema.drops.id, claim.id));
     return { ok: true, value: { counted, duplicates, replay: false, bonus, hall } };
   });
