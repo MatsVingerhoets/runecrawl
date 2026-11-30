@@ -284,7 +284,7 @@ function assignKinds(
     const queue = [from];
     while (queue.length) {
       const c = queue.shift()!;
-      for (const n of open(c)) if (!d.has(key(...n))) (d.set(key(...n), d.get(key(...c))! + 1), queue.push(n));
+      for (const n of open(c)) if (!d.has(key(...n))) { d.set(key(...n), d.get(key(...c))! + 1); queue.push(n); }
     }
     return d;
   };
@@ -301,7 +301,7 @@ function assignKinds(
     while (queue.length) {
       const c = queue.shift()!;
       if (key(...c) === m.teleportCell) return d.get(key(...c))!;
-      for (const n of [...open(c), ...(jump.get(key(...c)) ?? [])]) if (!d.has(key(...n))) (d.set(key(...n), d.get(key(...c))! + 1), queue.push(n));
+      for (const n of [...open(c), ...(jump.get(key(...c)) ?? [])]) if (!d.has(key(...n))) { d.set(key(...n), d.get(key(...c))! + 1); queue.push(n); }
     }
     return Infinity;
   };

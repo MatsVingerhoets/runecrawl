@@ -38,7 +38,7 @@ for (let off = from; off < to; off++) {
     const queue = [l.entry];
     while (queue.length) {
       const at = queue.shift()!;
-      for (const n of nb(at)) if (!d.has(n) && b.rooms[n]!.labyrinth === l.id) (d.set(n, d.get(at)! + 1), queue.push(n));
+      for (const n of nb(at)) if (!d.has(n) && b.rooms[n]!.labyrinth === l.id) { d.set(n, d.get(at)! + 1); queue.push(n); }
     }
     return d.get(tele)!;
   };

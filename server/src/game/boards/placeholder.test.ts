@@ -56,7 +56,7 @@ describe('placeholder board', () => {
         const queue = [from];
         while (queue.length) {
           const at = queue.shift()!;
-          for (const n of near(at, links)) if (!d.has(n) && board.rooms[n]!.labyrinth === board.rooms[from]!.labyrinth) (d.set(n, d.get(at)! + 1), queue.push(n));
+          for (const n of near(at, links)) if (!d.has(n) && board.rooms[n]!.labyrinth === board.rooms[from]!.labyrinth) { d.set(n, d.get(at)! + 1); queue.push(n); }
         }
         return d;
       };

@@ -28,7 +28,7 @@ for (let s = 0; s < SEEDS; s++) {
     const queue = [lab.entry];
     while (queue.length) {
       const at = queue.shift()!;
-      for (const n of adj.get(at) ?? []) if (!prev.has(n) && board.rooms[n]?.labyrinth === lab.id) (prev.set(n, at), queue.push(n));
+      for (const n of adj.get(at) ?? []) if (!prev.has(n) && board.rooms[n]?.labyrinth === lab.id) { prev.set(n, at); queue.push(n); }
     }
     let monsters = 0;
     for (let at = tele?.id ?? null; at; at = prev.get(at) ?? null) if (board.rooms[at]?.kind === 'task') monsters++;

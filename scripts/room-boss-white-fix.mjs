@@ -9,7 +9,7 @@ const [src, out] = process.argv.slice(2);
 const s = PNG.sync.read(fs.readFileSync(src)), W = s.width, H = s.height;
 const at = (x, y) => (y * W + x) * 4;
 const isWhite = (i) => s.data[i + 3] && s.data[i] > 240 && s.data[i + 1] > 240 && s.data[i + 2] > 240;
-let left = [], total = 0;
+let left = [], total;
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isWhite(at(x, y))) left.push([x, y]);
 total = left.length;
 while (left.length) {

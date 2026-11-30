@@ -31,7 +31,7 @@ const layout = (keys, f, flip) => {
 const opaque = (o, x, y) => { const f = fr(o.k), lx = x - (o.x - Math.floor(f.w / 2)), ly = y - (o.y - f.h); return lx >= 0 && ly >= 0 && lx < f.w && ly < f.h && atlas.data[((f.y + ly) * atlas.width + f.x + lx) * 4 + 3] > 40; };
 // each boss's own floor shadow, as the board draws it (ROOM_BOSS_ART[key].shadow in roomKit.ts; false = painted into the art)
 const kit = fs.readFileSync('client/src/game/roomKit.ts', 'utf8'), shadows = {};
-for (const m of kit.matchAll(/^  ([a-z0-9]+): \{ w: \d+, h: \d+,.*?shadow: (false|\[.*?\]|\{.*?\})/gm)) shadows[m[1]] = new Function('return ' + m[2])();
+for (const m of kit.matchAll(/^ {2}([a-z0-9]+): \{ w: \d+, h: \d+,.*?shadow: (false|\[.*?\]|\{.*?\})/gm)) shadows[m[1]] = new Function('return ' + m[2])();
 // rooms where three wide bosses pile into one lump (owner 2026-11-12: shown two of the three; the card lists all): the pair that hides the least
 const PAIRS_ONLY = new Set(['myh#1', 'mvx#1', 'mxr#1']);
 const out = [];

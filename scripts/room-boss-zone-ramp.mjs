@@ -15,7 +15,6 @@ const cols = s.width / fw, n = cols * (s.height / fh);
 const box = (a) => a.split(',').map((r) => r.split('-').map(Number));
 const zone = box(zoneArg), skip = process.env.SKIP ? box(process.env.SKIP) : null;
 const inBox = (b, x, y) => x >= b[0][0] && x <= b[0][1] && y >= b[1][0] && y <= b[1][1];
-const N8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 let total = 0;
 for (let f = 0; f < n; f++) {
   const at = (x, y) => ((Math.floor(f / cols) * fh + y) * s.width + (f % cols) * fw + x) * 4;

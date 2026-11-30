@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 const [base, out] = process.argv.slice(2), D = 'art/gen/candidates/verzik-room/', rd = (f) => PNG.sync.read(fs.readFileSync(f));
-const room = rd(base), I = (p, x, y) => (y * p.width + x) * 4, diff = (a, i, b, j) => Math.abs(a.data[i] - b.data[j]) + Math.abs(a.data[i + 1] - b.data[j + 1]) + Math.abs(a.data[i + 2] - b.data[j + 2]);
+const room = rd(base), I = (p, x, y) => (y * p.width + x) * 4;
 { const b = rd(D + (process.env.DAIS || 'verzik-dais-edit2.png')), X = 184 - b.width / 2, Y = 36, HW = b.width / 2, tile = rd('art/gen/floor_base_01.png'), MUL = (process.env.FLOOR_MUL || '.8,.84,1.42').split(',').map(Number); let n = 0, f = 0;
   // Wall rows (room y < 84): RD's picture as it is. Below the wall the whole crop is rebuilt: the kit's own floor tile (laid as
   // verzik-room-mock.mjs lays it), and on it RD's OBJECT pixels only — not floor-coloured, in connected pieces of MINPIECE px or more
