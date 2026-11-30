@@ -101,6 +101,19 @@ describe.skipIf(!handle)('auth flow', () => {
     expect((await app.inject({ method: 'GET', url: '/', headers: html, cookies: { [SESSION_COOKIE]: sid } })).statusCode).not.toBe(302);
   });
 
+  it('moves plain http on a public domain to https, and always gives Keycloak the https callback', async () => {
+    const host = 'runecrawl-dev.matsv.me';
+    const up = await app.inject({ method: 'GET', url: '/?x=1', headers: { host, 'x-forwarded-proto': 'http', accept: 'text/html' } });
+    expect(up.statusCode).toBe(301);
+    expect(up.headers.location).toBe(`https://${host}/?x=1`);
+    const start = await app.inject({ method: 'GET', url: '/api/auth/login', headers: { host, 'x-forwarded-proto': 'https' } });
+    expect(start.headers.location).toContain(`redirect_uri=${encodeURIComponent(`https://${host}/api/auth/callback`)}`);
+    // LAN IPs, localhost and the workspace alias keep their own scheme
+    for (const h of ['192.168.0.130:17004', 'localhost:5173', 'workspace:5173']) {
+      expect((await app.inject({ method: 'GET', url: '/api/auth/me', headers: { host: h, 'x-forwarded-proto': 'http' } })).statusCode, h).toBe(200);
+    }
+  });
+
   it('accepts the WS upgrade with a session cookie from our origin and rejects other origins', async () => {
     const sid = cookieOf(await login('player'), SESSION_COOKIE)!;
     const cookie = `${SESSION_COOKIE}=${sid}`;

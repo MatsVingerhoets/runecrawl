@@ -30,7 +30,15 @@ declare module 'fastify' {
 
 /** Public base URL of this deployment: APP_URL if set, else derived from the (proxied) request. */
 export function publicOrigin(req: FastifyRequest): string {
-  return process.env.APP_URL?.replace(/\/$/, '') ?? `${req.protocol}://${req.host}`;
+  // a public domain is always https: the proxy also answers plain http, and Keycloak only accepts the https callback
+  return process.env.APP_URL?.replace(/\/$/, '') ?? `${isPublicHost(req.host) ? 'https' : req.protocol}://${req.host}`;
+}
+
+/** A real domain name (runecrawl-dev.matsv.me), not localhost, the workspace alias or a bare IP (LAN / dev URL). */
+export function isPublicHost(host: string): boolean {
+  const name = host.replace(/:\d+$/, '').replace(/^\[|\]$/g, '');
+  if (!name.includes('.') || name.endsWith('.localhost')) return false;
+  return !/^[\d.]+$/.test(name) && !name.includes(':');
 }
 
 const cookieOpts = { path: '/', httpOnly: true, sameSite: 'lax' as const, secure: 'auto' as const };
@@ -76,6 +84,11 @@ async function authPluginImpl(app: FastifyInstance, opts: AuthPluginOptions): Pr
 
   // Resolve the session on every request; CSRF-check cookie-authenticated mutations.
   app.addHook('onRequest', async (req, reply) => {
+    // a buddy typing the address lands on plain http: move every page/asset load to https first, so the session
+    // cookie and the Keycloak callback live on the one origin Keycloak knows
+    if (req.protocol === 'http' && isPublicHost(req.host) && (req.method === 'GET' || req.method === 'HEAD') && !process.env.APP_URL) {
+      return reply.redirect(`https://${req.host}${req.url}`, 301);
+    }
     const sid = req.cookies[SESSION_COOKIE];
     req.auth = sid ? await resolveSession(db, sid) : null;
     if (req.auth && UNSAFE_METHODS.has(req.method) && !isSameOrigin(req.headers, publicOrigin(req))) {
