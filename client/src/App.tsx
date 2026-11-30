@@ -57,18 +57,6 @@ const TEXT_PANEL_KEY = 'rc-text-panel'; // hud-04
 
 type AuthState = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'offline' } | { kind: 'user'; me: Me };
 
-/** Owner 2026-11-30: no "Log in" button page — a logged-out visit goes straight to the Keycloak login (our theme).
- * Guard: if we already bounced to the login in the last minute and are still anonymous (cookie not kept, Keycloak
- * error …), stop and show the button instead of looping. */
-const LOGIN_BOUNCE_KEY = 'rc-login-bounce';
-const LOGIN_BOUNCE_MS = 60_000;
-function autoLogin(): boolean {
-  const last = Number(sessionStorage.getItem(LOGIN_BOUNCE_KEY) ?? 0);
-  if (Date.now() - last < LOGIN_BOUNCE_MS) return false;
-  sessionStorage.setItem(LOGIN_BOUNCE_KEY, String(Date.now()));
-  window.location.replace('/api/auth/login');
-  return true;
-}
 
 function useMe(): AuthState {
   const [state, setState] = useState<AuthState>({ kind: 'loading' });
@@ -77,13 +65,9 @@ function useMe(): AuthState {
       .then(async (res) => {
         if (!res.ok) return { kind: 'offline' as const }; // server trouble: don't bounce to the login
         const body = (await res.json()) as MeResponse;
-        if (body.me) {
-          sessionStorage.removeItem(LOGIN_BOUNCE_KEY);
-          return { kind: 'user' as const, me: body.me };
-        }
-        const path = window.location.pathname; // only the pages that need a login (not /preview, /design, /not-invited)
-        if ((path === '/' || path.startsWith('/admin')) && autoLogin()) return { kind: 'loading' as const }; // leaving for the login
-        return { kind: 'anonymous' as const };
+        // logged-out page loads are redirected to Keycloak by the server (auth plugin); still anonymous here = its
+        // loop guard served the page, so the splash shows the "Log in" fallback
+        return body.me ? { kind: 'user' as const, me: body.me } : { kind: 'anonymous' as const };
       })
       .then(setState)
       .catch(() => setState({ kind: 'offline' }));
@@ -617,8 +601,8 @@ export function App() {
   }
 
   if (auth.kind !== 'user') {
-    // a logged-out visit goes straight to the login page; the splash only shows while loading/redirecting, or as the
-    // fallback when the server is unreachable or the bounce guard stopped a loop
+    // logged-out visits never get here (the server redirects them to Keycloak); this is the fallback when the server
+    // is unreachable or its loop guard stopped a bounce
     return (
       <main className="splash">
         <h1>{APP_NAME}</h1>

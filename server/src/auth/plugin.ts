@@ -34,6 +34,16 @@ export function publicOrigin(req: FastifyRequest): string {
 }
 
 const cookieOpts = { path: '/', httpOnly: true, sameSite: 'lax' as const, secure: 'auto' as const };
+const BOUNCE_COOKIE = 'rc_login_bounce';
+const BOUNCE_TTL_S = 60;
+
+/** A browser page load of the game or the admin pages (not assets, the API, previews or /not-invited). */
+export function needsLoginPage(req: Pick<FastifyRequest, 'method' | 'url' | 'headers'>): boolean {
+  if (req.method !== 'GET') return false;
+  const path = req.url.split('?')[0]!;
+  if (path !== '/' && path !== '/admin' && !path.startsWith('/admin/')) return false;
+  return (req.headers.accept ?? '').includes('text/html');
+}
 
 /** Registered with fastify-plugin so the session hook and require* decorators apply app-wide. */
 export const authPlugin = fp(authPluginImpl, { name: 'runecrawl-auth' });
@@ -70,6 +80,14 @@ async function authPluginImpl(app: FastifyInstance, opts: AuthPluginOptions): Pr
     req.auth = sid ? await resolveSession(db, sid) : null;
     if (req.auth && UNSAFE_METHODS.has(req.method) && !isSameOrigin(req.headers, publicOrigin(req))) {
       return reply.code(403).send({ error: 'cross-site request rejected' });
+    }
+    // Owner 2026-11-30: no "Log in" button page — a logged-out browser asking for a page that needs a login gets a
+    // redirect straight to Keycloak before any page is drawn (like portal.synergiejobs.be's 307). The bounce cookie
+    // stops a loop (session cookie not kept, Keycloak trouble): within a minute of a bounce the page is served and
+    // shows its "Log in" fallback instead.
+    if (!req.auth && needsLoginPage(req) && !req.cookies[BOUNCE_COOKIE]) {
+      reply.setCookie(BOUNCE_COOKIE, '1', { ...cookieOpts, maxAge: BOUNCE_TTL_S });
+      return reply.redirect('/api/auth/login', 302);
     }
   });
 
@@ -110,6 +128,7 @@ async function authPluginImpl(app: FastifyInstance, opts: AuthPluginOptions): Pr
     await purgeExpiredSessions(db);
     const sid = await createSession(db, identity);
     reply.setCookie(SESSION_COOKIE, sid, { ...cookieOpts, maxAge: SESSION_TTL_MS / 1000 });
+    reply.clearCookie(BOUNCE_COOKIE, cookieOpts);
     return reply.redirect('/', 302);
   });
 

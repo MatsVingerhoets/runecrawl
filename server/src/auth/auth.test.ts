@@ -82,6 +82,25 @@ describe.skipIf(!handle)('auth flow', () => {
     expect(await wsStatus({})).toBe(401);
   });
 
+  it('redirects a logged-out page load straight to the login, once a minute (no Log in button page)', async () => {
+    const html = { accept: 'text/html,application/xhtml+xml' };
+    for (const url of ['/', '/?team=1', '/admin', '/admin/claims']) {
+      const res = await app.inject({ method: 'GET', url, headers: html });
+      expect(res.statusCode, url).toBe(302);
+      expect(res.headers.location).toBe('/api/auth/login');
+      expect(cookieOf(res, 'rc_login_bounce')).toBe('1');
+    }
+    // not a page that needs a login, not a page load, or the loop guard is set: no redirect
+    for (const [url, headers, cookies] of [['/preview?scene=login', html, {}], ['/not-invited', html, {}], ['/', {}, {}], ['/', html, { rc_login_bounce: '1' }]] as const) {
+      expect((await app.inject({ method: 'GET', url, headers, cookies })).statusCode, url).not.toBe(302);
+    }
+    // logged in: the page is served, and the login clears the loop guard
+    const cb = await login('player');
+    expect(cb.cookies.find((c) => c.name === 'rc_login_bounce')?.maxAge ?? 0).toBeLessThanOrEqual(0);
+    const sid = cookieOf(cb, SESSION_COOKIE)!;
+    expect((await app.inject({ method: 'GET', url: '/', headers: html, cookies: { [SESSION_COOKIE]: sid } })).statusCode).not.toBe(302);
+  });
+
   it('accepts the WS upgrade with a session cookie from our origin and rejects other origins', async () => {
     const sid = cookieOf(await login('player'), SESSION_COOKIE)!;
     const cookie = `${SESSION_COOKIE}=${sid}`;
