@@ -1,0 +1,5 @@
+/* keycloakify-login-theme: what differs from the app inside Keycloak — the files come from the theme's resources
+   (relative URLs: vite bundles them), and the page is only the login scene. */
+@font-face { font-family: 'Jersey 10'; src: url('../../../client/public/fonts/Jersey10-Regular.ttf') format('truetype'); font-display: block; }
+.login-scene::before { background-image: url('../../../client/public/login/board-v1.png'); }
+html, body { margin: 0; background: #0b0806; }

@@ -7,7 +7,7 @@ import { ModalButton, ModalDivider, ModalFrame, ModalPanel, ModalPlaque } from '
  * component with Keycloak's form URLs and messages; the dev preview (`/preview?scene=login&page=…`) with samples.
  * Field names are Keycloak's own (`username`, `password`, `password-new`, `password-confirm`).
  */
-export type LoginPage = 'login' | 'forgot' | 'update' | 'error' | 'logged-out';
+export type LoginPage = 'login' | 'forgot' | 'update' | 'error' | 'logged-out' | 'confirm-logout' | 'info';
 
 export interface LoginScreenProps {
   page: LoginPage;
@@ -21,11 +21,18 @@ export interface LoginScreenProps {
   username?: string;
   /** Links: forgot password, back to login, back to the game. */
   links?: { forgot?: string; login?: string; app?: string };
+  /** Hidden form fields Keycloak needs back (`credentialId`, `session_code`, …). */
+  hidden?: Record<string, string>;
+  /** `info` pages: Keycloak's own header, and the link to go on (label + URL). */
+  title?: string;
+  next?: { label: string; href: string } | null;
+  /** The login page without the username field (Keycloak asks only for the password again). */
+  usernameHidden?: boolean;
   /** Preview only: what a submit would send. */
   onSubmit?: (fields: Record<string, string>) => void;
 }
 
-const TITLE: Record<LoginPage, string> = { login: 'RuneCrawl', forgot: 'Forgot password', update: 'New password', error: 'Something went wrong', 'logged-out': 'Logged out' };
+const TITLE: Record<LoginPage, string> = { login: 'RuneCrawl', forgot: 'Forgot password', update: 'New password', error: 'Something went wrong', 'logged-out': 'Logged out', 'confirm-logout': 'Log out', info: 'RuneCrawl' };
 
 function Field({ label, name, type = 'text', autoComplete, defaultValue, autoFocus }: { label: string; name: string; type?: string; autoComplete: string; defaultValue?: string; autoFocus?: boolean }) {
   const id = useId();
@@ -37,7 +44,7 @@ function Field({ label, name, type = 'text', autoComplete, defaultValue, autoFoc
   );
 }
 
-export function LoginScreen({ page, action, error, info, username, links = {}, onSubmit }: LoginScreenProps) {
+export function LoginScreen({ page, action, error, info, username, links = {}, hidden = {}, title, next, usernameHidden, onSubmit }: LoginScreenProps) {
   const titleId = useId();
   const submit = (e: FormEvent<HTMLFormElement>) => {
     if (!onSubmit) return; // a real form: the browser posts it to Keycloak
@@ -47,6 +54,7 @@ export function LoginScreen({ page, action, error, info, username, links = {}, o
   const form = (fields: ReactNode, button: string, foot?: ReactNode) => (
     <form className="login-form" method="post" action={action} onSubmit={submit} noValidate={!!onSubmit}>
       {info && <p className="login-info">{info}</p>}
+      {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {fields}
       {error && <p className="claim-error login-error" role="alert">{error}</p>}
       <ModalDivider />
@@ -59,14 +67,14 @@ export function LoginScreen({ page, action, error, info, username, links = {}, o
     <main className="login-scene">
       <div role="dialog" aria-labelledby={titleId} className="modal-dialog modal-room modal-login">
         <ModalFrame>
-          <ModalPlaque><span id={titleId}>{TITLE[page]}</span></ModalPlaque>
+          <ModalPlaque><span id={titleId}>{title ?? TITLE[page]}</span></ModalPlaque>
           {page === 'login' && (
             <>
               <ModalPanel><span className="login-text">The dungeon waits. Log in to join your team.</span></ModalPanel>
               {form(
                 <>
-                  <Field label="Username" name="username" autoComplete="username" defaultValue={username} autoFocus={!username} />
-                  <Field label="Password" name="password" type="password" autoComplete="current-password" autoFocus={!!username} />
+                  {usernameHidden ? <p className="login-info login-who">Logging in as <b>{username}</b></p> : <Field label="Username" name="username" autoComplete="username" defaultValue={username} autoFocus={!username} />}
+                  <Field label="Password" name="password" type="password" autoComplete="current-password" autoFocus={!!username || usernameHidden} />
                 </>,
                 'Log in',
                 links.forgot && <a href={links.forgot}>Forgot password?</a>,
@@ -88,6 +96,23 @@ export function LoginScreen({ page, action, error, info, username, links = {}, o
                   <Field label="Repeat it" name="password-confirm" type="password" autoComplete="new-password" />
                 </>,
                 'Save password',
+              )}
+            </>
+          )}
+          {page === 'confirm-logout' && (
+            <>
+              <ModalPanel><span className="login-text">Do you want to log out of RuneCrawl?</span></ModalPanel>
+              {form(null, 'Log out', links.app && <a href={links.app}>Back to RuneCrawl</a>)}
+            </>
+          )}
+          {page === 'info' && (
+            <>
+              <ModalPanel><span className="login-text">{info}</span></ModalPanel>
+              {next && (
+                <>
+                  <ModalDivider />
+                  <a className="login-back" href={next.href}>{next.label}</a>
+                </>
               )}
             </>
           )}

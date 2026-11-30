@@ -6,6 +6,7 @@ COPY package.json package-lock.json ./
 COPY shared/package.json shared/
 COPY server/package.json server/
 COPY client/package.json client/
+COPY keycloak-theme/package.json keycloak-theme/
 RUN npm ci
 
 FROM deps AS build
@@ -19,6 +20,7 @@ COPY package.json package-lock.json ./
 COPY shared/package.json shared/
 COPY server/package.json server/
 COPY client/package.json client/
+COPY keycloak-theme/package.json keycloak-theme/
 RUN npm ci --omit=dev -w server --include-workspace-root=false && npm cache clean --force
 COPY --from=build /app/server/dist server/dist
 COPY --from=build /app/server/drizzle server/drizzle

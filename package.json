@@ -5,14 +5,15 @@
   "workspaces": [
     "shared",
     "server",
-    "client"
+    "client",
+    "keycloak-theme"
   ],
   "scripts": {
     "dev": "npm run dev -w server",
     "build": "npm run build -w client && npm run build -w server",
     "start": "npm run start -w server",
     "lint": "eslint . && npm run typecheck",
-    "typecheck": "tsc -p shared --noEmit && tsc -p server --noEmit && tsc -p client --noEmit",
+    "typecheck": "tsc -p shared --noEmit && tsc -p server --noEmit && tsc -p client --noEmit && tsc -p keycloak-theme --noEmit",
     "test": "vitest run",
     "art:build": "node scripts/pixmap.mjs build && node scripts/build-atlas.mjs && node scripts/content-sheet.mjs && node scripts/design-index.mjs"
   },

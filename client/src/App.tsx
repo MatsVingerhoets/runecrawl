@@ -509,10 +509,10 @@ export function App() {
       );
     }
     if (scene === 'walk') return <Suspense fallback={null}><ClearWalk /></Suspense>; // uncleared barriers: walk + clear on the real dev board
-    if (scene === 'login') { // keycloakify-login-theme: `/preview?scene=login&page=login|forgot|update|error|logged-out` (`&err`, `&sent`, `&user=`)
+    if (scene === 'login') { // keycloakify-login-theme: `/preview?scene=login&page=login|forgot|update|error|logged-out|confirm-logout|info` (`&err`, `&sent`, `&user=`)
       const params = new URLSearchParams(window.location.search), page = (params.get('page') ?? 'login') as LoginPage;
-      const err = params.has('err') ? ({ login: 'Wrong username or password.', forgot: 'There is no account with that username or email.', update: 'The two passwords are not the same.', error: 'This link has expired. Ask for a new one.', 'logged-out': null } as const)[page] : null;
-      return <LoginScreen page={page} error={err} info={params.has('sent') ? 'We sent you an email with a link. It works for 5 minutes.' : null} username={params.get('user') ?? undefined} links={{ forgot: '/preview?scene=login&page=forgot', login: '/preview?scene=login', app: '/preview?scene=login' }} onSubmit={(f) => console.log('login preview submit', f)} />;
+      const err = params.has('err') ? ({ login: 'Wrong username or password.', forgot: 'There is no account with that username or email.', update: 'The two passwords are not the same.', error: 'This link has expired. Ask for a new one.', 'logged-out': null, 'confirm-logout': null, info: null } as const)[page] : null;
+      return <LoginScreen page={page} error={err} info={page === 'info' ? 'Your account is updated.' : params.has('sent') ? 'We sent you an email with a link. It works for 5 minutes.' : null} next={page === 'info' ? { label: 'Back to RuneCrawl', href: '/preview?scene=login' } : null} username={params.get('user') ?? undefined} links={{ forgot: '/preview?scene=login&page=forgot', login: '/preview?scene=login', app: '/preview?scene=login' }} onSubmit={(f) => console.log('login preview submit', f)} />;
     }
     if (scene === 'claim') return <ClaimScene />; // manual-upload-approval: `/preview?scene=claim` (`&closed`, `&waiting`, `&nopw`, `&err=<code>`)
     if (scene === 'effects') {

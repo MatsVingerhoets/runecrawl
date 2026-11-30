@@ -20,7 +20,7 @@
 | 11 | Dead-end chests, keys, locked doors | done | Chest contents hidden until opened; keys unlock doors |
 | 12 | Team inventory | done | Items held per team, used via server-validated actions |
 | 13 | Discord bot with commands | planned | Posts key moments; `/status`, `/board`, `/team`, `/stats`, `/time` |
-| 14 | Themed Keycloak login (Keycloakify) | planned | Login theme matches the app's pixel-dungeon style |
+| 14 | Themed Keycloak login (Keycloakify) | in progress (built; JAR from CI, install pending) | Owner 2026-11-30 approved the look: login, forgot / new password, error, logged out in the modal frame over the dimmed dungeon; per-client theme for RuneCrawl only; install steps docs/KEYCLOAK-THEME.md |
 
 ## v1 — Step 2: done before the first event
 

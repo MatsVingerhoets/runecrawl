@@ -26,3 +26,26 @@ jobs:
           else
             echo "no Dockerfile - skipping docker build"
           fi
+
+  # keycloakify-login-theme: the RuneCrawl login pages as a Keycloak theme JAR (Keycloakify needs Java + Maven, which
+  # the workspace does not have). Download it from the run's artifacts: runecrawl-login-theme.
+  keycloak-theme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build the theme JAR
+        run: |
+          npm ci
+          npm run build-keycloak-theme -w keycloak-theme
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runecrawl-login-theme
+          path: keycloak-theme/dist_keycloak/*.jar
+          if-no-files-found: error

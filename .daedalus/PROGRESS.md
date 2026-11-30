@@ -5,7 +5,7 @@
 
 ## HANDOFF 2026-11-28 — current state (read this first)
 
-**Current focus:** `keycloakify-login-theme` (doing). Owner's answers in the ticket (login + forgot + new password, error / logged-out too; per-client theme for RuneCrawl only; Keycloak in Docker; wants to see it first). Look preview built: https://runecrawl-dev.matsv.me/preview?scene=login (`&page=forgot|update|error|logged-out`, `&err`, `&sent`) — `client/src/login/LoginScreen.tsx`, CSS at the end of `styles.css`, bg `client/public/login/board-v1.png`. WAITING for his verdict. Next: Keycloakify package (separate workspace dir, e.g. `keycloak-theme/`, reusing LoginScreen + ModalFrame), GitHub Actions job to build the JAR (no Java here), install steps for Docker (`providers/`, client → Login settings → Login theme).
+**Current focus:** `keycloakify-login-theme` (doing) — look approved, theme package BUILT (`keycloak-theme/`, see ticket), install steps in `docs/KEYCLOAK-THEME.md`. Next: a push so the CI job `keycloak-theme` builds the JAR (asked the owner; never verified Maven here — no Java in the workspace), fix CI if the JAR step fails, then the owner installs it (providers/ + client Login theme) and checks live.
 
 Screenshot claims are DONE end to end (2026-11-30). After the login theme only `discord-bot` (last) remains.
 
