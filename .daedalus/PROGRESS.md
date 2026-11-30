@@ -5,7 +5,7 @@
 
 ## HANDOFF 2026-11-28 — current state (read this first)
 
-**Current focus:** `keycloakify-login-theme` (doing) — look approved, theme package BUILT (`keycloak-theme/`, see ticket), install steps in `docs/KEYCLOAK-THEME.md`. Next: a push so the CI job `keycloak-theme` builds the JAR (asked the owner; never verified Maven here — no Java in the workspace), fix CI if the JAR step fails, then the owner installs it (providers/ + client Login theme) and checks live.
+**Current focus:** `keycloakify-login-theme` (doing) — look approved, theme package BUILT (`keycloak-theme/`, see ticket), install steps in `docs/KEYCLOAK-THEME.md`. PUSHED 2026-11-30 (first push ever, owner OK; `origin/main` now exists). Next: watch the first CI run (public repo: `curl https://api.github.com/repos/MatsVingerhoets/runecrawl/actions/runs`, no `gh` here), fix CI if the JAR or lint step fails, then the owner installs it (providers/ + client Login theme) and checks live.
 
 Screenshot claims are DONE end to end (2026-11-30). After the login theme only `discord-bot` (last) remains.
 
